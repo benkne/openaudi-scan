@@ -96,13 +96,20 @@ impl App {
     pub(super) fn explanations_card(&mut self, ui: &mut Ui) {
         card(ui, |ui| {
             title(ui, "Explanations");
-            note(ui, "Names for car-specific values, coding switches and faults. Write your own with the pen, or drop files onto this window: readable label files (.lbl), shared notes (.tsv), or fault texts in the ODX format (.odx) while their control unit is open. Encrypted files cannot be used.");
+            note(
+                ui,
+                if cfg!(target_os = "android") {
+                    "Names for car-specific values, coding switches and faults. Write your own with the pen. To add files, copy them over USB into the folder \"explanations\" of this app: readable label files (.lbl) or shared notes (.tsv). Encrypted files cannot be used."
+                } else {
+                    "Names for car-specific values, coding switches and faults. Write your own with the pen, or drop files onto this window: readable label files (.lbl), shared notes (.tsv), or fault texts in the ODX format (.odx) while their control unit is open. Encrypted files cannot be used."
+                },
+            );
             ui.label(format!("{} of your own, {} added", plural(self.labels.own_count(), "note"), plural(self.labels.file_count, "file")));
             for p in self.labels.problems.iter().take(6) {
                 ui.label(RichText::new(format!("Not used: {p}")).color(pal().warn));
             }
             ui.horizontal(|ui| {
-                if button(ui, "Open folder", true) {
+                if !cfg!(target_os = "android") && button(ui, "Open folder", true) {
                     let dir = self.labels.dir().to_path_buf();
                     let program = if cfg!(windows) {
                         "explorer"

@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application' version '9.0.1'
+}
+
+// Android name -> Rust target and the NDK's name for it
+def targets = [
+    'arm64-v8a': 'aarch64-linux-android',
+    'x86'      : 'i686-linux-android',
+    'x86_64'   : 'x86_64-linux-android',
+]
+// Tablets and phones by default; -Pabi=x86 builds for the emulator.
+def abis = (findProperty('abi') ?: 'arm64-v8a').split(',') as List
+def root = rootDir.parentFile
+def version = (new File(root, 'Cargo.toml').text =~ /(?m)^version = "(\d+)\.(\d+)\.(\d+)"/)[0]
+def windows = System.getProperty('os.name').startsWith('Windows')
+def libs = layout.buildDirectory.dir("rust/${abis.join('-')}").get().asFile
+
+android {
+    namespace 'io.github.benkne.openaudiscan'
+    compileSdk 35
+    ndkVersion '28.2.13676358'
+
+    defaultConfig {
+        applicationId 'io.github.benkne.openaudiscan'
+        minSdk 26
+        targetSdk 34
+        versionCode((version[1] as int) * 10000 + (version[2] as int) * 100 + (version[3] as int))
+        versionName "${version[1]}.${version[2]}.${version[3]}"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.jniLibs.directories.add(libs.path)
+}
+
+def rust = abis.collect { abi ->
+    def target = targets[abi]
+    if (target == null) throw new GradleException("Unknown abi $abi, use one of ${targets.keySet()}")
+    tasks.register("cargo-$abi") {
+        // Cargo knows best what has to be built again.
+        outputs.upToDateWhen { false }
+        def execs = project.services.get(ExecOperations)
+        def ndk = androidComponents.sdkComponents.ndkDirectory
+        doLast {
+            def host = new File(ndk.get().asFile, 'toolchains/llvm/prebuilt').listFiles()[0]
+            def clang = new File(host, "bin/${target}26-clang${windows ? '.cmd' : ''}")
+            execs.exec {
+                workingDir root
+                environment "CARGO_TARGET_${target.toUpperCase().replace('-', '_')}_LINKER", clang.path
+                commandLine 'cargo', 'rustc', '--lib', '--crate-type', 'cdylib', '--release', '--locked', '--target', target
+            }
+            def to = new File(libs, abi)
+            to.mkdirs()
+            java.nio.file.Files.copy(new File(root, "target/$target/release/libopenaudi.so").toPath(),
+                new File(to, 'libopenaudi.so').toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn rust }

@@ -634,8 +634,6 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.27.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e0e5d975f3c86edc3d35b1db88bb27c15dde7c55d3b5af164968ab5ede3f44ca"
 dependencies = [
  "bytemuck",
  "egui",
@@ -1605,6 +1603,9 @@ version = "0.1.0"
 dependencies = [
  "eframe",
  "image",
+ "jni",
+ "ndk",
+ "ndk-context",
  "roxmltree",
  "serialport",
  "winit",

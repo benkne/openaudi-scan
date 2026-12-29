@@ -11,6 +11,11 @@ readme = "README.md"
 keywords = ["obd2", "elm327", "audi", "diagnostics", "uds"]
 categories = ["gui", "hardware-support"]
 
+# The program itself. For Android it is built as a shared library (see android/README.md).
+[lib]
+name = "openaudi"
+path = "src/lib.rs"
+
 [[bin]]
 name = "openaudi-scan"
 path = "src/main.rs"
@@ -24,8 +29,20 @@ roxmltree = "0.21"
 [target.'cfg(target_os = "macos")'.dependencies]
 winit = "0.29"
 
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.27.2", default-features = false, features = ["android-native-activity"] }
+winit = "0.29"
+jni = "0.21"
+ndk = { version = "0.8", default-features = false }
+ndk-context = "0.1"
+
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"
 
 [profile.release]
 opt-level = 3
+
+# egui_glow 0.27.2 with one change: its shaders use highp instead of mediump. With mediump, graphics
+# chips that really calculate with 16 bits (Mali, in many Android tablets) draw clipped letters.
+[patch.crates-io]
+egui_glow = { path = "third_party/egui_glow" }

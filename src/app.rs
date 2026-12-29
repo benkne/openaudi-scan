@@ -86,6 +86,9 @@ struct LogLine {
 
 const HISTORY: f64 = 60.0;
 
+/// Android may stop an app at any time, also while it writes to the car, so there coding can only be read.
+const CAN_CODE: bool = !cfg!(target_os = "android");
+
 pub struct App {
     tx: Sender<Cmd>,
     rx: Receiver<Event>,
@@ -556,6 +559,12 @@ impl App {
 
     // ───────────── files ─────────────
 
+    #[cfg(target_os = "android")]
+    fn folder_path() -> PathBuf {
+        crate::android::folder()
+    }
+
+    #[cfg(not(target_os = "android"))]
     fn folder_path() -> PathBuf {
         let base = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from).unwrap_or_else(|| ".".into());
         let docs = base.join("Documents");
@@ -581,7 +590,8 @@ impl App {
         let path = Self::folder().join(format!("{name}-{}.{ext}", Self::stamp().1));
         match std::fs::write(&path, text) {
             Ok(()) => {
-                self.toast("Saved in Documents, folder OpenAudi Scan", pal().good);
+                let place = if cfg!(target_os = "android") { "Saved in the app's folder" } else { "Saved in Documents, folder OpenAudi Scan" };
+                self.toast(place, pal().good);
                 self.push_log(LogKind::Good, format!("Saved {}", path.display()));
                 Some(path)
             }
@@ -765,6 +775,10 @@ impl App {
         let free = !self.connecting;
         card(ui, |ui| {
             title(ui, "Adapter");
+            if cfg!(target_os = "android") {
+                note(ui, "This Android version cannot use an adapter yet. You can try everything with a simulated car.");
+                return;
+            }
             note(ui, "Works with ELM327 adapters and compatible ones, by USB or Bluetooth. If yours has an HS/MS switch, set it to HS.");
             ui.add_space(6.0);
             if primary(ui, "Find my adapter", free) {
@@ -1110,9 +1124,10 @@ impl App {
             ui.spacing_mut().item_spacing.y = 2.0;
             for bit in (0..8u8).rev() {
                 ui.horizontal(|ui| {
-                    ui.add_enabled_ui(unlocked, |ui| {
+                    // Where coding can only be read, the switches are not greyed out, to be readable.
+                    ui.add_enabled_ui(unlocked || !CAN_CODE, |ui| {
                         let mut on = c.new[i] & (1 << bit) != 0;
-                        if check(ui, &mut on, &format!("Bit {bit}")) {
+                        if check(ui, &mut on, &format!("Bit {bit}")) && unlocked {
                             c.new[i] ^= 1 << bit;
                         }
                     });
@@ -1122,6 +1137,10 @@ impl App {
             }
         });
         ui.add_space(4.0);
+        if !CAN_CODE {
+            note(ui, "Coding can only be read on Android. To change it, use the program on a computer.");
+            return;
+        }
         if !unlocked {
             card(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -1504,7 +1523,7 @@ impl App {
                 if primary(ui, "Save report", !self.scanning) {
                     self.save_report();
                 }
-                if let Some(p) = self.report_path.clone() {
+                if let Some(p) = self.report_path.clone().filter(|_| !cfg!(target_os = "android")) {
                     if button(ui, "Open in browser", true) {
                         // Goes through the system's own "open" so any path is safe.
                         ui.ctx().open_url(egui::OpenUrl::new_tab(format!("file:///{}", p.display().to_string().replace('\\', "/").replace(' ', "%20"))));
@@ -1595,6 +1614,10 @@ impl App {
         ui.add_space(6.0);
         card(ui, |ui| {
             title(ui, "Changing the car");
+            if !CAN_CODE {
+                note(ui, "Coding can only be read on Android. To change it, use the program on a computer.");
+                return;
+            }
             note(ui, "Coding changes how a control unit behaves. Before every change the old coding is saved in Documents, folder OpenAudi Scan. The lock closes again when the program ends.");
             let mut on = self.unlocked;
             if check(ui, &mut on, "Allow coding changes") {
