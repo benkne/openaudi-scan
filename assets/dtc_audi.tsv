@@ -1,0 +1,10 @@
+# Audi-specific fault codes with well-known public meanings, worded by this project. Format: code<TAB>title
+P1136	Fuel trim, bank 1: mixture too lean at idle
+P1128	Fuel trim, bank 1: mixture too lean under load
+P1127	Fuel trim, bank 1: mixture too rich under load
+P1137	Fuel trim, bank 1: mixture too rich at idle
+P1296	Cooling system malfunction
+P1340	Crankshaft and camshaft position sensors out of sequence
+P1545	Throttle position control malfunction
+P1570	Engine start blocked by the immobiliser
+P1602	Supply voltage (terminal 30) too low

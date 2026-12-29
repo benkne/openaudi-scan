@@ -1,0 +1,21 @@
+# Invented for the simulated cars, to show how explanations look. The part numbers do not exist.
+8E0000018A	group 001	Basic values
+8E0000018A	value 001.1	Engine speed
+8E0000018A	value 001.2	Coolant temperature
+8E0000018A	value 001.3	Mixture correction
+8E0000018A	value 001.4	Operating state
+8E0000018A	group 002	Load
+8E0000018A	value 002.1	Engine speed
+8E0000018A	value 002.2	Engine load
+8E0000018A	value 002.3	Injection time
+8E0000018A	value 002.4	Air mass
+8E0000018A	group 003	Air and ignition
+8E0000018A	value 003.1	Engine speed
+8E0000018A	value 003.2	Intake pressure
+8E0000018A	value 003.3	Throttle opening
+8E0000018A	value 003.4	Ignition timing
+8V0000085E	byte 00	Exterior lights
+8V0000085E	bit 00.0	Daytime running lights
+8V0000085E	bit 00.1	Rear lights on with daytime lights
+8V0000085E	bit 00.2	Fog lamps as cornering lights
+8V0000085E	bit 00.3	Lights stay on after locking

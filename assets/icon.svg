@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="OpenAudi Scan">
+  <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#343A44"/><stop offset="1" stop-color="#111317"/></linearGradient>
+  <rect width="24" height="24" rx="5.5" fill="url(#tile)"/>
+  <path d="M10.30 4.80L13.70 4.80L10.73 11.80L7.33 11.80ZM16.67 11.80L13.27 11.80L10.30 4.80L13.70 4.80ZM5.64 15.80L9.04 15.80L7.60 19.20L4.20 19.20ZM19.80 19.20L16.40 19.20L14.96 15.80L18.36 15.80Z" fill="#FFFFFF"/>
+  <rect x="3" y="12.9" width="18" height="1.8" rx="0.9" fill="#2EE6C5"/>
+</svg>
